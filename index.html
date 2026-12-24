@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mneme — AI agents that remember</title>
+  <meta name="description" content="Mneme: persistent AI agents with cryptographic memory. They listen, remember your rules, Rugcheck any Solana CA, track markets on Solana, Ethereum, BNB and Bitcoin, watch launches, spot upcoming trends and prepare swaps your own wallet signs.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <style>
+    /* Inline fallback so the page stays readable if styles.css fails to load */
+    html, body { background-color: #ffffff; color: #0b0d14; }
+    a { color: inherit; }
+  </style>
+  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="v13.css?v=14">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-glow ambient-glow--purple"></div>
+    <div class="ambient-glow ambient-glow--cyan"></div>
+    <div class="ambient-grid"></div>
+  </div>
+  <canvas class="dust-canvas" data-dust aria-hidden="true"></canvas>
+
+  <!-- HEADER -->
+  <header class="site-header" data-header>
+    <div class="container header-inner">
+      <a class="brand" href="#landing" data-route="landing" aria-label="Mneme home">
+        <img class="brand-mark" src="assets/mneme-mark-72.png" srcset="assets/mneme-mark-72.png 1x, assets/mneme-mark-144.png 2x, assets/mneme-logo-transparent.png 4x" width="36" height="36" alt="" decoding="async">
+        <span class="brand-name">Mneme</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <ul class="nav-list nav-pill">
+          <li><a class="nav-link is-active" href="#landing" data-nav="home" aria-current="page">Home</a></li>
+          <li><a class="nav-link" href="#how-it-works" data-nav="how">How it works</a></li>
+          <li><a class="nav-link" href="#markets" data-nav="markets">Markets</a></li>
+          <li><a class="nav-link" href="#portfolio" data-nav="portfolio">Portfolio</a></li>
+          <li><a class="nav-link" href="#dashboard" data-nav="dashboard">My agents</a></li>
+          <li class="nav-x-item"><a class="nav-link nav-x" href="https://x.com/mnemework" target="_blank" rel="noopener noreferrer" aria-label="Mneme on X" title="Mneme on X"><svg class="x-mark" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43z"/></svg><span class="nav-x-label">X</span></a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-launch btn-sm" href="#create" data-nav="create" data-launch-agent>
+          <span class="launch-glyph" aria-hidden="true">+</span><span>Launch agent</span>
+        </a>
+        <button class="ca-box" type="button" data-ca-box aria-label="Contract address (CA): coming soon" title="The contract address is coming soon">
+          <span class="ca-label">CA</span>
+          <span class="ca-value">Coming soon</span>
+        </button>
+        <button class="btn btn-primary btn-sm" type="button" data-wallet-btn>Connect Wallet</button>
+        <div class="wallet-menu-wrap">
+          <button class="btn btn-primary btn-sm wallet-menu-btn" type="button" data-wallet-menu aria-haspopup="menu" aria-expanded="false" hidden>
+            <span class="wallet-menu-dot" aria-hidden="true"></span><span data-wallet-menu-label></span><svg class="wallet-menu-caret" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="wallet-dropdown" data-wallet-dropdown role="menu" hidden>
+            <a href="#dashboard" role="menuitem" data-menu-agents>My agents</a>
+            <button type="button" role="menuitem" data-menu-account>Wallet details</button>
+            <button type="button" role="menuitem" data-menu-change>Change wallet</button>
+            <button type="button" role="menuitem" data-menu-disconnect>Disconnect</button>
+          </div>
+        </div>
+        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+          <span class="menu-bar"></span>
+          <span class="menu-bar"></span>
+          <span class="menu-bar"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobile-menu" hidden data-mobile-menu>
+      <nav class="container mobile-nav" aria-label="Mobile navigation">
+        <a class="mobile-nav-link" href="#landing" data-nav="home">Home</a>
+        <a class="mobile-nav-link" href="#how-it-works" data-nav="how">How it works</a>
+        <a class="mobile-nav-link" href="#markets" data-nav="markets">Markets</a>
+        <a class="mobile-nav-link" href="#portfolio" data-nav="portfolio">Portfolio</a>
+        <a class="mobile-nav-link" href="#dashboard" data-nav="dashboard">My agents</a>
+        <a class="mobile-nav-link mobile-nav-x" href="https://x.com/mnemework" target="_blank" rel="noopener noreferrer"><svg class="x-mark" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43z"/></svg><span>X</span></a>
+        <div class="mobile-divider"></div>
+        <a class="btn btn-launch" href="#create" data-nav="create"><span class="launch-glyph" aria-hidden="true">+</span><span>Launch agent</span></a>
+        <button class="ca-box ca-box--menu" type="button" data-ca-box aria-label="Contract address (CA): coming soon"><span class="ca-label">CA</span><span class="ca-value">Coming soon</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ===================== LANDING ===================== -->
+    <div id="view-landing" data-view="landing">
+      <!-- HERO -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              <span>Persistent agents · Cryptographic memory · Signed execution</span>
+            </div>
+
+            <h1 id="hero-title" class="hero-title">
+              AI agents that <span class="text-gradient">remember</span>.
+            </h1>
+
+            <p class="hero-lead">
+              Mneme gives you AI assistants, called agents, that listen to what you tell them and remember it. Tell an agent your rules once, in plain words, and it applies them everywhere: Rugchecking coins, watching new launches, spotting upcoming trends and preparing trades your own wallet signs.
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#create">Launch agent</a>
+              <a class="btn btn-secondary" href="#markets">Explore live markets</a>
+            </div>
+
+            <div class="chain-strip" aria-label="Supported chains: Solana, Ethereum, BNB, Bitcoin">
+              <span class="chain-strip-on">On</span>
+              <span class="chain-item chain-item--sol"><svg class="chain-logo" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><defs><linearGradient id="hero-sol" x1="3" y1="20" x2="21" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><path fill="url(#hero-sol)" d="M6.3 15.7a.8.8 0 0 1 .56-.23h14.3c.36 0 .54.43.28.68l-2.8 2.8a.8.8 0 0 1-.56.23H3.78c-.36 0-.54-.43-.28-.68zM6.3 4.83a.8.8 0 0 1 .56-.23h14.3c.36 0 .54.43.28.68l-2.8 2.8a.8.8 0 0 1-.56.23H3.78c-.36 0-.54-.43-.28-.68zM18.64 10.23a.8.8 0 0 0-.56-.23H3.78c-.36 0-.54.43-.28.68l2.8 2.8c.15.15.35.23.56.23h14.3c.36 0 .54-.43.28-.68z"/></svg><span>Solana</span></span>
+              <span class="chain-item chain-item--eth"><svg class="chain-logo" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#627EEA" d="M12 1.8 5.6 12.3 12 16.1z"/><path fill="#3F55C4" d="M12 1.8v14.3l6.4-3.8z"/><path fill="#8CA0F2" d="M12 17.3 5.6 13.5 12 22.2z"/><path fill="#627EEA" d="M12 17.3v4.9l6.4-8.7z"/></svg><span>Ethereum</span></span>
+              <span class="chain-item chain-item--bnb"><svg class="chain-logo" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#F0B90B" d="M12 2.6l3 3-3 3-3-3zM6.2 8.4l3 3-3 3-3-3zm11.6 0 3 3-3 3-3-3zM12 8.4l3 3-3 3-3-3zm0 6.8 3 3-3 3-3-3z"/></svg><span>BNB</span></span>
+              <span class="chain-item chain-item--btc"><svg class="chain-logo" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.4" fill="#F7931A"/><path fill="#fff" d="M16.2 10.6c.2-1.5-.9-2.3-2.5-2.8l.5-2.1-1.3-.3-.5 2-1-.25.5-2-1.3-.33-.5 2.1-2.5-.62-.35 1.38s.95.22.93.23c.52.13.61.47.6.75l-1.4 5.6c-.06.15-.22.38-.58.29.01.02-.94-.23-.94-.23l-.64 1.48 2.4.6-.53 2.1 1.28.32.53-2.1 1.02.27-.52 2.08 1.3.32.53-2.1c2.2.42 3.85.25 4.55-1.74.56-1.6-.03-2.53-1.19-3.13.85-.2 1.48-.75 1.65-1.9zm-2.93 4.1c-.4 1.6-3.1.74-3.98.52l.71-2.84c.88.22 3.7.65 3.27 2.32zm.4-4.12c-.36 1.46-2.6.72-3.34.54l.64-2.58c.73.18 3.08.52 2.7 2.04z"/></svg><span>Bitcoin</span></span>
+            </div>
+
+          </div>
+
+          <!-- 3D LOGO -->
+          <aside class="hero-visual" aria-label="3D Mneme logo">
+            <div class="liquid-stage" data-mind3d>
+              <canvas class="liquid-canvas" data-mind-canvas role="img" aria-label="The Mneme logo as a 3D object: glowing purple-to-cyan orbital rings."></canvas>
+              <img class="liquid-fallback" src="assets/mneme-logo-transparent.png" alt="" aria-hidden="true">
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- WHAT IS MNEME -->
+      <section id="what-is-mneme" class="section" aria-labelledby="what-title">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <span class="section-kicker">Persistent state</span>
+            <h2 id="what-title" class="section-title">An AI assistant that doesn't forget.</h2>
+            <p class="section-intro">
+              Most AI chat tools forget everything when you close them. Mneme is named after the Greek goddess of memory, and memory is the whole idea: an agent keeps what you tell it and uses it later.
+            </p>
+          </div>
+
+          <div class="promo-frame" data-reveal data-promo>
+            <div class="promo-glow" aria-hidden="true"></div>
+            <div class="promo-inner">
+              <video class="promo-video" data-promo-video src="assets/mneme-promo.mp4" poster="assets/mneme-promo-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Mneme promo video"></video>
+              <div class="promo-controls">
+                <button type="button" class="promo-btn" data-promo-play aria-label="Pause video" aria-pressed="false">
+                  <svg class="ic-pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z"/></svg>
+                  <svg class="ic-play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></svg>
+                </button>
+                <button type="button" class="promo-btn promo-btn--sound" data-promo-sound aria-label="Unmute video" aria-pressed="false">
+                  <svg class="ic-muted" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+                  <svg class="ic-sound" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/></svg>
+                  <span data-promo-sound-label>Unmute</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="three-grid" data-reveal>
+            <article class="surface-card">
+              <span class="card-num">01</span>
+              <h3>It listens</h3>
+              <p>Tell your agent what you want in plain words, like "alert me on new tokens with &gt;50 SOL liquidity". It confirms what it understood and starts following it right away.</p>
+            </article>
+            <article class="surface-card">
+              <span class="card-num">02</span>
+              <h3>It remembers</h3>
+              <p>Rules, Rugchecks, coins you analyzed, trends and launches stay in its memory, even after you close the page. Every change updates the agent's state fingerprint.</p>
+            </article>
+            <article class="surface-card">
+              <span class="card-num">03</span>
+              <h3>It does what you asked</h3>
+              <p>Deterministic rules guide every job. When a rule calls for a trade, the agent prepares it and your wallet signs it. Nothing moves without you.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- MEET YOUR AGENTS -->
+      <section id="meet-agents" class="section meet" aria-labelledby="meet-title">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <span class="section-kicker">Meet your agents</span>
+            <h2 id="meet-title" class="section-title">Four specialists. One memory.</h2>
+            <p class="section-intro">Each agent has its own job and remembers everything you tell it. Tap one and start chatting.</p>
+          </div>
+          <div class="meet-strip meet-strip--4">
+            <article class="meet-card">
+              <img class="meet-img" src="assets/mascots/scout.png" width="512" height="512" alt="Scout, Launch Hunter mascot" loading="lazy" decoding="async">
+              <h3 class="meet-name">Scout</h3>
+              <span class="meet-role">Launch Hunter</span>
+              <a class="btn btn-primary btn-sm meet-btn" href="#create/launch" data-meet="launch">Launch Scout</a>
+            </article>
+            <article class="meet-card">
+              <img class="meet-img" src="assets/mascots/aegis.png" width="512" height="512" alt="Aegis, CA &amp; Rugcheck Analyst mascot" loading="lazy" decoding="async">
+              <h3 class="meet-name">Aegis</h3>
+              <span class="meet-role">CA &amp; Rugcheck Analyst</span>
+              <a class="btn btn-primary btn-sm meet-btn" href="#create/analyst" data-meet="analyst">Launch Aegis</a>
+            </article>
+            <article class="meet-card">
+              <img class="meet-img" src="assets/mascots/volt.png" width="512" height="512" alt="Volt, Memecoin Trader mascot" loading="lazy" decoding="async">
+              <h3 class="meet-name">Volt</h3>
+              <span class="meet-role">Memecoin Trader</span>
+              <a class="btn btn-primary btn-sm meet-btn" href="#create/meme" data-meet="meme">Launch Volt</a>
+            </article>
+            <article class="meet-card">
+              <img class="meet-img" src="assets/mascots/atlas.png" width="512" height="512" alt="Atlas, Portfolio Rebalancer mascot" loading="lazy" decoding="async">
+              <h3 class="meet-name">Atlas</h3>
+              <span class="meet-role">Portfolio Rebalancer</span>
+              <a class="btn btn-primary btn-sm meet-btn" href="#create/rebalance" data-meet="rebalance">Launch Atlas</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVE AGENT COMMAND SCREEN -->
+      <section id="live-agent" class="section section--alt" aria-labelledby="live-title">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <span class="section-kicker">Live agent</span>
+            <h2 id="live-title" class="section-title">Pick an agent. Say anything.</h2>
+            <p class="section-intro">Switch between agents and message them right here. Each one answers in its own way.</p>
+          </div>
+          <div class="ademo" data-ademo data-reveal>
+            <div class="ademo-tabs" role="tablist" aria-label="Choose an agent to chat with">
+<button type="button" role="tab" class="ademo-tab is-active" data-ademo-agent="scout" aria-selected="true" aria-controls="ademo-panel" id="ademo-tab-scout"><img src="assets/mascots/scout-160.png" srcset="assets/mascots/scout-160.png 1x, assets/mascots/scout-320.png 2x" width="40" height="40" alt="" decoding="async"><span><strong>Scout</strong><small>Launch Hunter</small></span></button>
+<button type="button" role="tab" class="ademo-tab" data-ademo-agent="aegis" aria-selected="false" aria-controls="ademo-panel" id="ademo-tab-aegis" tabindex="-1"><img src="assets/mascots/aegis-160.png" srcset="assets/mascots/aegis-160.png 1x, assets/mascots/aegis-320.png 2x" width="40" height="40" alt="" decoding="async"><span><strong>Aegis</strong><small>Rugcheck Analyst</small></span></button>
+<button type="button" role="tab" class="ademo-tab" data-ademo-agent="volt" aria-selected="false" aria-controls="ademo-panel" id="ademo-tab-volt" tabindex="-1"><img src="assets/mascots/volt-160.png" srcset="assets/mascots/volt-160.png 1x, assets/mascots/volt-320.png 2x" width="40" height="40" alt="" decoding="async"><span><strong>Volt</strong><small>Memecoin Trader</small></span></button>
+<button type="button" role="tab" class="ademo-tab" data-ademo-agent="atlas" aria-selected="false" aria-controls="ademo-panel" id="ademo-tab-atlas" tabindex="-1"><img src="assets/mascots/atlas-160.png" srcset="assets/mascots/atlas-160.png 1x, assets/mascots/atlas-320.png 2x" width="40" height="40" alt="" decoding="async"><span><strong>Atlas</strong><small>Rebalancer</small></span></button>
+            </div>
+            <div class="ademo-win" role="tabpanel" id="ademo-panel" aria-label="Agent chat demo">
+              <div class="ademo-head">
+                <img class="ademo-av" data-ademo-av src="assets/mascots/scout-160.png" width="44" height="44" alt="Scout" decoding="async">
+                <div class="ademo-id"><strong data-ademo-name>Scout</strong><span><i class="ademo-dot" aria-hidden="true"></i><span data-ademo-role>Launch Hunter</span></span></div>
+                <span class="ademo-note">Demo</span>
+                <a class="btn btn-secondary btn-sm ademo-open" data-ademo-open href="#create/launch">Open Scout</a>
+              </div>
+              <div class="ademo-log" data-ademo-log aria-live="polite"></div>
+              <div class="ademo-foot">
+                <div class="ademo-chips" data-ademo-chips role="group" aria-label="Quick prompts"></div>
+                <form class="ademo-form" data-ademo-form autocomplete="off">
+                  <label class="sr-only" for="ademo-input">Message the agent</label>
+                  <input id="ademo-input" class="ademo-input" data-ademo-input maxlength="200" placeholder="Message Scout…" spellcheck="false">
+                  <button type="submit" class="ademo-send" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WHAT AGENTS DO -->
+      <section id="agent-functions" class="section section--alt" aria-labelledby="fn-title">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <span class="section-kicker">Contract telemetry</span>
+            <h2 id="fn-title" class="section-title">One memory, six jobs.</h2>
+            <p class="section-intro">Every job uses the same memory. What you tell your agent for one job is remembered for all the others.</p>
+          </div>
+          <div class="three-grid fn-grid" data-reveal>
+            <article class="surface-card">
+              <span class="fn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.6c0 4.6-3.2 8.2-7.5 9.4-4.3-1.2-7.5-4.8-7.5-9.4V6L12 3z"/><path d="M8.8 12.2l2.3 2.3 4.3-4.6"/></svg></span>
+              <h3>Rugcheck</h3>
+              <p>Paste any Solana CA. Get a Safe / Caution / High Risk verdict, top 10 holder %, insiders, mint and freeze authority, LP locked and every risk flag, live from RugCheck.</p>
+            </article>
+            <article class="surface-card">
+              <span class="fn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5l-4.9-4.9"/><path d="M11 8v6M8 11h6"/></svg></span>
+              <h3>CA Analyzer &amp; Vamp</h3>
+              <p>Paste an existing memecoin CA: its picture, name, ticker, description and socials fill in instantly. Launch your copy on Pump.fun or Raydium LaunchLab, signed by your wallet.</p>
+            </article>
+            <article class="surface-card">
+              <span class="fn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M15 7h6v6"/></svg></span>
+              <h3>Upcoming Trends</h3>
+              <p>Scans live news and social attention feeds for what's about to trend, then turns any trend into a ready-to-launch memecoin with a name, ticker, story and logo.</p>
+            </article>
+            <article class="surface-card">
+              <span class="fn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c0-5-4-9-9-9 5 0 9-4 9-9 0 5 4 9 9 9-5 0-9 4-9 9z"/></svg></span>
+              <h3>Launch Watcher</h3>
+              <p>Watches new token launches with your rules, like minimum liquidity or having Twitter and Telegram, and remembers every launch it caught or skipped, and why.</p>
+            </article>
+            <article class="surface-card">
+              <span class="fn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8z"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg></span>
+              <h3>Trends &amp; Alerts</h3>
+              <p>Finds themes that keep coming up in new memecoins, like AI, cats or dogs, and alerts you when new tokens match the interests in its memory.</p>
+            </article>
+            <article class="surface-card">
+              <span class="fn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14"/><path d="M14 4l4 4-4 4"/><path d="M20 16H6"/><path d="M10 12l-4 4 4 4"/></svg></span>
+              <h3>Signed trading</h3>
+              <p>Real Jupiter swaps from your connected wallet, plus limit orders, stop losses and rebalancing that prepare the swap and wait for your signature.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS -->
+      <section id="how-it-works" class="section" aria-labelledby="how-title">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <span class="section-kicker">How it works</span>
+            <h2 id="how-title" class="section-title">Three simple steps.</h2>
+          </div>
+
+          <ol class="three-grid steps" data-reveal>
+            <li class="surface-card step-card">
+              <div class="step-art" aria-hidden="true"><svg viewBox="0 0 320 150" class="step-svg">
+  <defs><linearGradient id="st-g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#0891b2"/></linearGradient></defs>
+  <rect x="18" y="30" width="118" height="84" rx="14" fill="#fff" stroke="rgba(109,40,217,0.25)"/>
+  <rect x="18" y="30" width="118" height="22" rx="11" fill="rgba(109,40,217,0.07)"/>
+  <text x="30" y="45" class="svg-t">WALLET</text>
+  <circle cx="38" cy="72" r="7" fill="#9945FF"/><circle cx="58" cy="72" r="7" fill="#627EEA"/><circle cx="78" cy="72" r="7" fill="#F0B90B"/><circle cx="98" cy="72" r="7" fill="#F7931A"/>
+  <rect x="30" y="90" width="64" height="6" rx="3" fill="rgba(15,23,42,0.1)"/><rect x="30" y="100" width="40" height="6" rx="3" fill="rgba(15,23,42,0.07)"/>
+  <path d="M140 72 C 170 72, 178 72, 206 72" stroke="url(#st-g1)" stroke-width="2" fill="none" stroke-dasharray="5 6" class="dash-flow"/>
+  <circle cx="246" cy="72" r="40" fill="rgba(109,40,217,0.05)" stroke="rgba(109,40,217,0.18)"/>
+  <circle cx="246" cy="72" r="28" fill="none" stroke="url(#st-g1)" stroke-width="2.5" stroke-dasharray="120 56" class="spin-slow-o"/>
+  <circle cx="246" cy="72" r="18" fill="none" stroke="#0891b2" stroke-width="1.5" stroke-dasharray="4 5" class="spin-rev-o"/>
+  <circle cx="246" cy="72" r="6" fill="url(#st-g1)"/>
+  <rect x="216" y="122" width="62" height="18" rx="9" fill="url(#st-g1)"/><text x="247" y="134.5" text-anchor="middle" class="svg-t svg-t--w">+ AGENT</text>
+</svg></div>
+              <span class="card-num">01</span>
+              <h3>Launch an agent</h3>
+              <p>Pick <strong>Scout</strong>, <strong>Aegis</strong>, <strong>Volt</strong> or <strong>Atlas</strong>, or make your own. No wallet needed to start.</p>
+            </li>
+            <li class="surface-card step-card">
+              <div class="step-art" aria-hidden="true"><svg viewBox="0 0 320 150" class="step-svg">
+  <defs><linearGradient id="st-g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#0891b2"/></linearGradient></defs>
+  <rect x="14" y="20" width="132" height="40" rx="12" fill="#fff" stroke="rgba(8,145,178,0.3)"/>
+  <text x="26" y="37" class="svg-t">RULE</text><text x="26" y="51" class="svg-s">alert me on &gt;50 SOL liq</text>
+  <path d="M60 60 l8 10 l8 -10" fill="#fff" stroke="rgba(8,145,178,0.3)"/>
+  <g stroke="rgba(109,40,217,0.35)" stroke-width="1.4">
+    <line x1="72" y1="104" x2="132" y2="88"/><line x1="132" y1="88" x2="196" y2="110"/><line x1="132" y1="88" x2="186" y2="46"/><line x1="186" y1="46" x2="256" y2="40"/><line x1="196" y1="110" x2="262" y2="104"/><line x1="186" y1="46" x2="196" y2="110"/><line x1="256" y1="40" x2="262" y2="104"/><line x1="262" y1="104" x2="300" y2="74"/><line x1="256" y1="40" x2="300" y2="74"/>
+  </g>
+  <circle cx="72" cy="104" r="7" fill="#fff" stroke="#6d28d9" stroke-width="2"/>
+  <circle cx="132" cy="88" r="11" fill="url(#st-g2)" class="node-pulse"/>
+  <circle cx="186" cy="46" r="7" fill="#fff" stroke="#0891b2" stroke-width="2"/>
+  <circle cx="196" cy="110" r="8" fill="#fff" stroke="#4f46e5" stroke-width="2"/>
+  <circle cx="256" cy="40" r="6" fill="#fff" stroke="#db2777" stroke-width="2"/>
+  <circle cx="262" cy="104" r="9" fill="#fff" stroke="#059669" stroke-width="2"/>
+  <circle cx="300" cy="74" r="6" fill="url(#st-g2)" class="node-pulse node-pulse--b"/>
+  <rect x="96" y="126" width="132" height="16" rx="8" fill="rgba(109,40,217,0.08)"/>
+  <text x="162" y="137.5" text-anchor="middle" class="svg-m">0x7f3a…c91e · sealed</text>
+</svg></div>
+              <span class="card-num">02</span>
+              <h3>Tell it what to do</h3>
+              <p>Write rules in plain words, paste a CA to Rugcheck, or pick a trend. The agent remembers it all and uses it for every job.</p>
+            </li>
+            <li class="surface-card step-card">
+              <div class="step-art" aria-hidden="true"><svg viewBox="0 0 320 150" class="step-svg">
+  <defs><linearGradient id="st-g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#0891b2"/></linearGradient>
+  <linearGradient id="st-sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(8,145,178,0)"/><stop offset="1" stop-color="rgba(8,145,178,0.35)"/></linearGradient></defs>
+  <g transform="translate(90 75)">
+    <circle r="58" fill="rgba(8,145,178,0.04)" stroke="rgba(8,145,178,0.25)"/><circle r="40" fill="none" stroke="rgba(8,145,178,0.2)"/><circle r="22" fill="none" stroke="rgba(8,145,178,0.2)"/>
+    <line x1="-58" y1="0" x2="58" y2="0" stroke="rgba(15,23,42,0.08)"/><line x1="0" y1="-58" x2="0" y2="58" stroke="rgba(15,23,42,0.08)"/>
+    <g class="radar-sweep"><path d="M0 0 L58 0 A58 58 0 0 0 41 -41 Z" fill="url(#st-sweep)"/></g>
+    <circle cx="24" cy="-30" r="4.5" fill="#9945FF" class="blip"/><circle cx="-34" cy="-14" r="4.5" fill="#627EEA" class="blip blip--b"/><circle cx="-12" cy="36" r="4.5" fill="#F0B90B" class="blip blip--c"/><circle cx="38" cy="22" r="4.5" fill="#F7931A" class="blip blip--d"/>
+  </g>
+  <rect x="176" y="30" width="128" height="90" rx="14" fill="#fff" stroke="rgba(109,40,217,0.22)"/>
+  <text x="190" y="50" class="svg-t">SWAP · READY</text>
+  <rect x="190" y="58" width="100" height="6" rx="3" fill="rgba(15,23,42,0.1)"/><rect x="190" y="70" width="70" height="6" rx="3" fill="rgba(15,23,42,0.07)"/>
+  <rect x="190" y="88" width="100" height="22" rx="11" fill="url(#st-g3)"/>
+  <path d="M206 99 l5 5 l9 -10" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="250" y="103" text-anchor="middle" class="svg-t svg-t--w">SIGNED</text>
+</svg></div>
+              <span class="card-num">03</span>
+              <h3>Sign what matters</h3>
+              <p>Connect <strong>Phantom</strong>, <strong>Solflare</strong> or <strong>MetaMask</strong> to see real balances. Swaps and launches only happen when your wallet approves them.</p>
+            </li>
+          </ol>
+          <ul class="how-trust" aria-label="Good to know" data-reveal>
+            <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Mneme never holds your keys or funds</li>
+            <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Live RugCheck, DexScreener &amp; Jupiter data</li>
+            <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Each agent's memory persists</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SIGNED EXECUTION -->
+      <section id="signed-execution" class="section section--alt" aria-labelledby="se-title">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <span class="section-kicker">On-chain verification</span>
+            <h2 id="se-title" class="section-title">Your keys. Your signature. Every time.</h2>
+          </div>
+          <div class="two-grid" data-reveal>
+            <article class="surface-card">
+              <h3>No money needed for most jobs</h3>
+              <p>Rugcheck, CA analysis, Launch Watcher, Upcoming Trends and Trends &amp; Alerts only read public on-chain data. They're free and need no deposit.</p>
+            </article>
+            <article class="surface-card">
+              <h3>Trades are signed by you</h3>
+              <ol class="plain-steps">
+                <li>Mneme gets a live quote from <strong>Jupiter</strong>: expected output, price impact and route.</li>
+                <li>You click <strong>Swap with Wallet</strong>; Phantom or Solflare asks you to approve.</li>
+                <li>The transaction goes on-chain and you get the <strong>Solscan</strong> link.</li>
+              </ol>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROADMAP -->
+      <section id="roadmap" class="section" aria-labelledby="roadmap-title">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <span class="section-kicker">Roadmap</span>
+            <h2 id="roadmap-title" class="section-title">What we're building next.</h2>
+          </div>
+          <ol class="roadmap-list" data-reveal>
+            <li class="roadmap-item"><span class="roadmap-phase">Live</span><div><h3>Memory, Rugcheck &amp; signed swaps</h3><p>Persistent agents, live safety scans, trend radar and Jupiter swaps signed by your wallet.</p></div></li>
+            <li class="roadmap-item"><span class="roadmap-phase">Next</span><div><h3>Social firehose</h3><p>TikTok and X trend hooks through a backend relay, so the radar catches trends even earlier.</p></div></li>
+            <li class="roadmap-item"><span class="roadmap-phase">Next</span><div><h3>Always-on agents</h3><p>Agents that keep watching while your browser is closed, with alerts on your phone.</p></div></li>
+            <li class="roadmap-item"><span class="roadmap-phase">Later</span><div><h3>Session keys</h3><p>Optional spending limits you sign once, so rules can execute small trades within the limits you set.</p></div></li>
+          </ol>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================== APP ===================== -->
+    <section id="view-app" class="app-shell" data-view="app" hidden aria-live="polite">
+      <div class="container">
+        <div id="app-mount" data-app-mount></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="#landing" data-route="landing" aria-label="Back to top of Mneme">
+          <img class="brand-mark" src="assets/mneme-mark-72.png" srcset="assets/mneme-mark-72.png 1x, assets/mneme-mark-144.png 2x" width="32" height="32" alt="" decoding="async">
+          <span class="brand-name">Mneme</span>
+        </a>
+        <p class="footer-tagline">AI agents that remember.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="#how-it-works">How it works</a>
+        <a href="#markets">Markets</a>
+        <a href="#portfolio">Portfolio</a>
+        <a href="#dashboard">My agents</a>
+        <a href="#create">Launch agent</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="https://x.com/mnemework" target="_blank" rel="noopener noreferrer">X</a>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <p>Mneme &middot; mneme.work</p>
+      <p>Not financial advice. Mneme never holds your keys or funds.</p>
+    </div>
+  </footer>
+
+  <!-- WALLET MODAL -->
+  <div class="modal-backdrop" id="wallet-modal" hidden data-wallet-modal role="dialog" aria-modal="true" aria-labelledby="wallet-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="wallet-modal-title" class="modal-title" data-wallet-modal-title>Connect Wallet</h2>
+        <button type="button" class="icon-close-btn" data-close-wallet-modal aria-label="Close">&times;</button>
+      </div>
+      <div data-wallet-modal-body></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden role="status" aria-live="polite" data-toast></div>
+
+  <script src="solana-adapter.js?v=14"></script>
+  <script src="markets.js?v=14"></script>
+  <script src="intel.js?v=14"></script>
+  <script src="signals.js?v=14"></script>
+  <script src="mind3d.js?v=14"></script>
+  <script src="landing.js?v=14"></script>
+  <script src="agentdemo.js?v=14"></script>
+  <script src="app.js?v=14"></script>
+</body>
+</html>
