@@ -1365,12 +1365,13 @@ html.chart-open, html.chart-open body { overflow: hidden; }
 .nav-pill .nav-link { display: inline-flex; align-items: center; gap: 6px; padding: 7px 15px; border-radius: 999px; font-size: 0.9rem; font-weight: 560; white-space: nowrap; color: var(--text-2); background: transparent; }
 .nav-pill .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.9); }
 .nav-pill .nav-link.is-active { color: var(--purple); background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,0.06), 0 4px 12px rgba(79,70,229,0.12), 0 0 0 1px rgba(109,40,217,0.14); }
+.nav-gh-item { display: flex; align-items: center; margin-right: 2px; padding-right: 3px; border-right: 1px solid rgba(15,23,42,0.10); }
 .nav-x-item { display: flex; align-items: center; margin-left: 2px; padding-left: 3px; border-left: 1px solid rgba(15,23,42,0.10); }
-.nav-pill .nav-x { color: #0b0d14; padding: 7px 12px; }
-.nav-pill .nav-x:hover { color: #000; background: #fff; }
-.x-mark { display: block; flex: 0 0 auto; }
+.nav-pill .nav-gh, .nav-pill .nav-x { color: #0b0d14; padding: 7px 12px; }
+.nav-pill .nav-gh:hover, .nav-pill .nav-x:hover { color: #000; background: #fff; }
+.gh-mark, .x-mark { display: block; flex: 0 0 auto; }
 .nav-x-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.mobile-nav-x { display: inline-flex; align-items: center; gap: 10px; }
+.mobile-nav-gh, .mobile-nav-x { display: inline-flex; align-items: center; gap: 10px; }
 .header-actions .btn-sm { white-space: nowrap; }
 @media (max-width: 1120px) { .nav-pill .nav-link { padding: 7px 11px; } }
 @media (max-width: 1000px) { .nav-pill .nav-link { padding: 7px 9px; font-size: 0.86rem; } }
@@ -1519,7 +1520,7 @@ html.chart-open, html.chart-open body { overflow: hidden; }
 
 /* v11.1 header fit: pill never touches brand or actions */
 .nav-pill .nav-link { padding: 7px 13px; font-size: 0.88rem; }
-.nav-pill .nav-x { padding: 7px 11px; }
+.nav-pill .nav-gh, .nav-pill .nav-x { padding: 7px 11px; }
 .header-actions .ca-box .ca-value { display: none; }
 .header-actions .ca-box::after { content: "Soon"; font-size: 0.74rem; font-weight: 600; color: #5b21b6; }
 .wallet-menu-btn [data-wallet-menu-label] { display: inline-block; max-width: 128px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
