@@ -29,10 +29,16 @@
   <!-- HEADER -->
   <header class="site-header" data-header>
     <div class="container header-inner">
-      <a class="brand" href="#landing" data-route="landing" aria-label="Mneme home">
+      <div class="header-left">
+        <a class="brand" href="#landing" data-route="landing" aria-label="Mneme home">
         <img class="brand-mark" src="assets/mneme-mark-72.png" srcset="assets/mneme-mark-72.png 1x, assets/mneme-mark-144.png 2x, assets/mneme-logo-transparent.png 4x" width="36" height="36" alt="" decoding="async">
         <span class="brand-name">Mneme</span>
       </a>
+        <button class="ca-box" type="button" data-ca-box aria-label="Contract address (CA): coming soon" title="The contract address is coming soon">
+          <span class="ca-label">CA</span>
+          <span class="ca-value">Coming soon</span>
+        </button>
+      </div>
 
       <nav class="site-nav" aria-label="Primary navigation">
         <ul class="nav-list nav-pill">
@@ -42,6 +48,7 @@
           <li><a class="nav-link" href="#markets" data-nav="markets">Markets</a></li>
           <li><a class="nav-link" href="#portfolio" data-nav="portfolio">Portfolio</a></li>
           <li><a class="nav-link" href="#dashboard" data-nav="dashboard">My agents</a></li>
+          <li><a class="nav-link" href="#treasury" data-nav="treasury">Treasury</a></li>
           <li class="nav-x-item"><a class="nav-link nav-x" href="https://x.com/mnemework" target="_blank" rel="noopener noreferrer" aria-label="Mneme on X" title="Mneme on X"><svg class="x-mark" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43z"/></svg><span class="nav-x-label">X</span></a></li>
         </ul>
       </nav>
@@ -50,10 +57,6 @@
         <a class="btn btn-launch btn-sm" href="#create" data-nav="create" data-launch-agent>
           <span class="launch-glyph" aria-hidden="true">+</span><span>Launch agent</span>
         </a>
-        <button class="ca-box" type="button" data-ca-box aria-label="Contract address (CA): coming soon" title="The contract address is coming soon">
-          <span class="ca-label">CA</span>
-          <span class="ca-value">Coming soon</span>
-        </button>
         <button class="btn btn-primary btn-sm" type="button" data-wallet-btn>Connect Wallet</button>
         <div class="wallet-menu-wrap">
           <button class="btn btn-primary btn-sm wallet-menu-btn" type="button" data-wallet-menu aria-haspopup="menu" aria-expanded="false" hidden>
@@ -82,6 +85,7 @@
         <a class="mobile-nav-link" href="#markets" data-nav="markets">Markets</a>
         <a class="mobile-nav-link" href="#portfolio" data-nav="portfolio">Portfolio</a>
         <a class="mobile-nav-link" href="#dashboard" data-nav="dashboard">My agents</a>
+        <a class="mobile-nav-link" href="#treasury" data-nav="treasury">Treasury</a>
         <a class="mobile-nav-link mobile-nav-x" href="https://x.com/mnemework" target="_blank" rel="noopener noreferrer"><svg class="x-mark" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43z"/></svg><span>X</span></a>
         <div class="mobile-divider"></div>
         <a class="btn btn-launch" href="#create" data-nav="create"><span class="launch-glyph" aria-hidden="true">+</span><span>Launch agent</span></a>
@@ -132,6 +136,16 @@
               <img class="liquid-fallback" src="assets/mneme-logo-transparent.png" alt="" aria-hidden="true">
             </div>
           </aside>
+        </div>
+
+        <div class="container">
+          <div id="protocol-rewards" class="rewards-callout rewards-callout--hero" aria-labelledby="rewards-callout-title">
+            <div class="rewards-callout-copy">
+              <span class="section-kicker">Rewards Pool</span>
+              <p id="rewards-callout-title" class="rewards-callout-line"><strong>On-chain SOL rewards for active users.</strong> Protocol fees feed a live Rewards Pool — hold the Mneme token and swap or launch on mneme.work to rank in the Top 10 and claim SOL payouts every 15 minutes.</p>
+            </div>
+            <a class="btn btn-secondary btn-sm" href="#treasury">View Treasury</a>
+          </div>
         </div>
       </section>
 
@@ -421,6 +435,8 @@
           </ol>
         </div>
       </section>
+
+
     </div>
 
     <!-- ===================== APP ===================== -->
@@ -446,6 +462,7 @@
         <a href="#markets">Markets</a>
         <a href="#portfolio">Portfolio</a>
         <a href="#dashboard">My agents</a>
+        <a href="#treasury">Treasury</a>
         <a href="#create">Launch agent</a>
         <a href="#roadmap">Roadmap</a>
         <a href="https://x.com/mnemework" target="_blank" rel="noopener noreferrer">X</a>
@@ -477,6 +494,7 @@
   <script src="mind3d.js?v=14"></script>
   <script src="landing.js?v=14"></script>
   <script src="agentdemo.js?v=14"></script>
+  <script src="treasury.js?v=15"></script>
   <script src="app.js?v=14"></script>
 </body>
 </html>

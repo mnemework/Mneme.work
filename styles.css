@@ -1774,3 +1774,114 @@ html.chart-open, html.chart-open body { overflow: hidden; }
 .chat-welcome-orb { width: 250px; height: 250px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle closest-side, #fff 84%, rgba(255,255,255,0) 100%); margin: -26px 0 -18px; }
 .chat-welcome-orb .chat-welcome-img { margin: 0; -webkit-mask-image: radial-gradient(circle, #000 0, #000 77%, transparent 90%); mask-image: radial-gradient(circle, #000 0, #000 77%, transparent 90%); }
 @media (max-width: 640px) { .chat-welcome-orb { width: 200px; height: 200px; margin: -22px 0 -14px; } }
+
+/* ---------------------------------------------------------------- Treasury & Protocol Rewards */
+.rewards-callout-section { padding: 8px 0 72px; background: #fff; }
+.rewards-callout { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 26px; border: 1px solid var(--line); border-radius: var(--r-lg, 18px); background: #fff; }
+.rewards-callout-copy .section-kicker { margin-bottom: 6px; }
+.rewards-callout-title { margin: 0 0 6px; font-size: 1.12rem; font-weight: 680; letter-spacing: -0.015em; }
+.rewards-callout-copy p { margin: 0; color: var(--text-2); font-size: 0.95rem; max-width: 68ch; }
+.rewards-callout .btn { flex: 0 0 auto; }
+@media (max-width: 720px) { .rewards-callout { flex-direction: column; align-items: flex-start; padding: 20px; } .rewards-callout-section { padding-bottom: 48px; } }
+
+.treasury { display: grid; gap: 18px; }
+.treasury .app-header { margin-bottom: 4px; }
+.tr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 900px) { .tr-grid { grid-template-columns: minmax(0, 1fr); } }
+.tr-card { display: flex; flex-direction: column; gap: 10px; background: #fff; }
+.tr-card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tr-card .cockpit-kicker { margin-bottom: 0; }
+.tr-card-title { margin: 0; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.015em; }
+.tr-live { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text-3); }
+.tr-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.14); }
+.tr-balance { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 2px; }
+.tr-balance strong { font-size: clamp(2rem, 4vw, 2.6rem); font-weight: 740; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.tr-balance span { color: var(--text-2); font-weight: 600; }
+.tr-balance em { font-style: normal; color: var(--text-3); font-size: 0.95rem; margin-left: 4px; }
+.tr-meta { display: grid; gap: 10px; margin: 4px 0 0; }
+.tr-meta > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px; align-items: baseline; padding-top: 10px; border-top: 1px solid var(--line); }
+.tr-meta dt { color: var(--text-3); font-size: 0.86rem; }
+.tr-meta dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.tr-mono { font-family: var(--mono); font-size: 0.84rem; }
+.tr-meta a.tr-mono { color: var(--purple); text-decoration: none; }
+.tr-meta a.tr-mono:hover { text-decoration: underline; }
+.tr-muted { color: var(--text-3); }
+.tr-small { font-size: 0.82rem; margin: 0; }
+.tr-card > p.tr-muted { margin: 0; font-size: 0.92rem; }
+.tr-solscan { align-self: flex-start; margin-top: 6px; }
+.tr-split { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--bg-alt); margin-top: 4px; }
+.tr-split-a { background: #0b0d14; }
+.tr-split-b { background: #6d28d9; }
+.tr-split-c { background: #0891b2; }
+.tr-split-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tr-split-list li { display: flex; align-items: center; gap: 10px; font-size: 0.94rem; color: var(--text-2); }
+.tr-split-list strong { color: var(--text); min-width: 42px; font-variant-numeric: tabular-nums; }
+.tr-swatch { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
+.tr-sub { margin: 8px 0 0; font-size: 0.98rem; font-weight: 680; }
+.tr-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.tr-table th, .tr-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tr-table thead th { color: var(--text-3); font-weight: 600; font-size: 0.8rem; }
+.tr-mult th { font-family: var(--mono); color: var(--purple); width: 44px; font-weight: 650; }
+.tr-note { margin: 0; font-size: 0.86rem; color: var(--text-3); }
+.tr-claim .btn { align-self: flex-start; margin-top: 4px; }
+.tr-claim > p.tr-muted { margin: 0; }
+.tr-status { margin: 4px 0 0; font-size: 0.9rem; color: var(--text-2); padding: 10px 12px; border-radius: var(--r-sm); background: var(--bg-alt); border: 1px solid var(--line); }
+.tr-status a { color: var(--purple); }
+.tr-ok { border-color: rgba(22,163,74,0.3); }
+.tr-err { border-color: rgba(220,38,38,0.3); }
+.tr-feed { list-style: none; margin: 0; padding: 0; display: grid; }
+.tr-feed li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+.tr-feed a { color: var(--purple); text-decoration: none; }
+.tr-feed a:hover { text-decoration: underline; }
+.tr-tag { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); background: var(--bg-alt); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+@media (max-width: 560px) { .tr-meta > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } .tr-feed li { grid-template-columns: auto minmax(0, 1fr) auto; } .tr-feed li .tr-muted:not(.tr-mono) { display: none; } }
+
+/* Keep the six-item nav pill clear of the brand and header actions on desktop. */
+@media (min-width: 861px) and (max-width: 1419px) {
+  .nav-pill .nav-link { padding: 7px 10px; font-size: 0.86rem; }
+  .nav-pill .nav-gh, .nav-pill .nav-x { padding: 7px 9px; }
+}
+
+
+/* Six-item pill: keep it in the column between brand and actions on wide screens. */
+@media (min-width: 1420px) { .site-header .header-inner { grid-template-columns: auto minmax(0, 1fr) auto; } }
+
+/* ---------------------------------------------------------------- Header: CA beside brand, nav pill dead-center */
+.site-header .header-left { display: flex; align-items: center; gap: 14px; justify-self: start; min-width: 0; }
+.site-header .header-left .ca-box { flex: 0 0 auto; }
+.site-header .header-actions { justify-self: end; }
+@media (min-width: 1181px) {
+  .site-header .header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+  .site-header .site-nav { justify-self: center; }
+}
+@media (max-width: 1180px) {
+  .site-header .header-inner { grid-template-columns: auto minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .site-header .header-left .ca-box { display: none; }
+}
+/* 1181-1279px: tighten the pill so the dead-centered nav clears the brand + CA and the actions. */
+@media (min-width: 1181px) and (max-width: 1279px) {
+  .nav-pill .nav-link { padding: 7px 6px; font-size: 0.8rem; }
+  .nav-pill .nav-gh, .nav-pill .nav-x { padding: 7px 6px; }
+  .nav-pill { gap: 0; }
+  .site-header .header-left { gap: 8px; }
+  .site-header .header-inner { padding-inline: 18px; gap: 10px; }
+  .site-header .header-actions .btn-sm { padding-inline: 10px; }
+}
+/* Connected-wallet button is wider: keep the centered pill clear of it at 1280-1359px. */
+@media (min-width: 1280px) and (max-width: 1359px) {
+  .nav-pill .nav-link { padding: 7px 9px; font-size: 0.85rem; }
+  .nav-pill .nav-gh, .nav-pill .nav-x { padding: 7px 8px; }
+}
+
+/* Hero above-the-fold Rewards Pool strip & symmetrical Treasury top cards */
+.rewards-callout--hero { margin-top: 28px; padding: 14px 20px; gap: 18px; border-radius: 14px; background: rgba(255,255,255,0.92); }
+.rewards-callout--hero .section-kicker { display: inline-block; margin-bottom: 4px; }
+.rewards-callout--hero .rewards-callout-line { margin: 0; font-size: 0.92rem; line-height: 1.45; color: var(--text-2); max-width: 78ch; }
+.rewards-callout--hero .rewards-callout-line strong { color: var(--text); font-weight: 650; }
+.tr-grid--top { align-items: stretch; }
+.tr-grid--top > .tr-card { height: 100%; }
+.tr-card-foot { margin-top: auto; padding-top: 8px; }
+.tr-split-card .tr-split { margin: 8px 0 4px; }
+.tr-split-card .tr-split-list { gap: 10px; margin-top: 4px; }

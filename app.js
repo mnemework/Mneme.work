@@ -2364,6 +2364,7 @@
     if (LANDING_ANCHORS.has(h)) return { view: "landing", anchor: h };
     if (h === "#markets") return { view: "markets" };
     if (h === "#portfolio") return { view: "portfolio" };
+    if (h === "#treasury") return { view: "treasury" };
     if (h === "#dashboard") return { view: "dashboard" };
     if (h === "#create") return { view: "create", starter: null };
     if (h === "#create-own" || h === "#create/own") return { view: "create", starter: null, own: true };
@@ -2388,7 +2389,7 @@
   }
 
   // ---- top bar active state (desktop + mobile), scroll-spy and fast scrolling
-  const NAV_KEYS = ["home", "how", "markets", "portfolio", "dashboard", "create"];
+  const NAV_KEYS = ["home", "how", "markets", "portfolio", "treasury", "dashboard", "create"];
   let navKey = null;
   function setActiveNav(key) {
     navKey = key;
@@ -2449,7 +2450,7 @@
 
   // Same-document hash links are routed synchronously (no hashchange round trip).
   function isRouteHash(h) {
-    return LANDING_ANCHORS.has(h) || h === "#markets" || h === "#portfolio" || h === "#dashboard" || h === "#create" || h === "#create-own" || h.startsWith("#create/") || h.startsWith("#agent/");
+    return LANDING_ANCHORS.has(h) || h === "#markets" || h === "#portfolio" || h === "#treasury" || h === "#dashboard" || h === "#create" || h === "#create-own" || h.startsWith("#create/") || h.startsWith("#agent/");
   }
   document.addEventListener("click", (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -2511,6 +2512,7 @@
 
     if (route.view === "markets") { renderMarkets(); return; }
     if (route.view === "portfolio") { renderPortfolio(); return; }
+    if (route.view === "treasury") { if (global.MnemeTreasury) global.MnemeTreasury.show(appMount); return; }
     if (!state.wallet && route.view !== "create") { renderGate(); return; }
     if (route.view === "dashboard") renderDashboard();
     else if (route.view === "create") renderCreate(route.starter, !!route.own);
