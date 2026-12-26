@@ -57,7 +57,7 @@
     // Paste the Mneme token contract address (CA) here at launch.
     tokenMint: "",
     // URL of the deployed rewards service (rewards/rewards-worker.mjs), e.g. https://rewards.mneme.work
-    rewardsApiUrl: ""
+    rewardsApiUrl: "https://mneme-rewards-production.up.railway.app"
   };
 
   const SOL_MINT = "So11111111111111111111111111111111111111112";
