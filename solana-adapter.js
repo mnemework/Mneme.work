@@ -46,7 +46,18 @@
     // Platform fee on swaps and dev buys made through Mneme: 25 bps = 0.25%.
     // Collected straight to this wallet inside the same transaction the user signs.
     platformFeeBps: 25,
-    feeWallet: "9Uh3BkhHgDycY4KF4PehkFtSCMbDd9dBx3fzjejqoeXT"
+    feeWallet: "9Uh3BkhHgDycY4KF4PehkFtSCMbDd9dBx3fzjejqoeXT",
+    // Protocol fee split. Each SOL platform fee is split in the same transaction:
+    // 50% to feeWallet, 50% to the public Rewards Pool wallet (which funds the 35% Top 10
+    // SOL rewards and the 15% automated buybacks, allocated by the rewards service).
+    rewardsPoolWallet: "7Z4JRAyDy7E1MXjRUrAGjU2zanTiXQxjbGnUmkJBRMhE",
+    treasurySplitBps: 5000,
+    rewardsPoolSplitBps: 3500,
+    buybackSplitBps: 1500,
+    // Paste the Mneme token contract address (CA) here at launch.
+    tokenMint: "",
+    // URL of the deployed rewards service (rewards/rewards-worker.mjs), e.g. https://rewards.mneme.work
+    rewardsApiUrl: ""
   };
 
   const SOL_MINT = "So11111111111111111111111111111111111111112";
@@ -604,25 +615,70 @@
     }
     return out;
   }
-  /** Append a SOL transfer of lamports from -> fee wallet to an unsigned (or not-yet-user-signed) versioned tx. Returns new bytes. */
-  async function appendFeeTransfer(bytes, from, lamports) {
+  /** Destinations for a SOL platform fee: 50% feeWallet + 50% rewards pool when both halves can land, else a safe single transfer. */
+  async function feeSplitPlan(lamports) {
+    lamports = Math.floor(lamports);
+    const treasury = MNEME_CONFIG.feeWallet;
+    const pool = MNEME_CONFIG.rewardsPoolWallet;
+    const readBal = async (addr) => {
+      try { const r = await rpc("getBalance", [addr, { commitment: "confirmed" }]); return { known: true, bal: Number((r && r.value) || 0) }; }
+      catch { return { known: false, bal: 0 }; }
+    };
+    // A transfer is safe if it meets the rent minimum, or the recipient already holds a rent-exempt balance.
+    const canReceive = (b, amount) => amount >= 1 && (amount >= RENT_EXEMPT_MIN || (b.known && b.bal >= RENT_EXEMPT_MIN) || (b.known && b.bal > 0 && b.bal + amount >= RENT_EXEMPT_MIN));
+    const tBal = await readBal(treasury);
+    const splitBps = Number(MNEME_CONFIG.treasurySplitBps) > 0 ? Number(MNEME_CONFIG.treasurySplitBps) : 5000;
+    if (pool && pool !== treasury && pool.length >= 32) {
+      const half = Math.floor(lamports * splitBps / 10000);
+      const rest = lamports - half;
+      const pBal = await readBal(pool);
+      if (half >= 1 && rest >= 1 && canReceive(tBal, half) && canReceive(pBal, rest)) {
+        return [{ to: treasury, lamports: half }, { to: pool, lamports: rest }];
+      }
+    }
+    if (canReceive(tBal, lamports)) return [{ to: treasury, lamports }];
+    if (pool && pool !== treasury && pool.length >= 32) {
+      const pBal = await readBal(pool);
+      if (canReceive(pBal, lamports)) return [{ to: pool, lamports }];
+    }
+    return [];
+  }
+  async function appendTransfers(bytes, from, transfers) {
     const web3 = await loadWeb3();
     const tx = web3.VersionedTransaction.deserialize(bytes);
     const alts = tx.version === "legacy" ? [] : await loadLookupTables(web3, tx.message);
     const msg = web3.TransactionMessage.decompile(tx.message, { addressLookupTableAccounts: alts });
-    msg.instructions.push(web3.SystemProgram.transfer({ fromPubkey: new web3.PublicKey(from), toPubkey: new web3.PublicKey(MNEME_CONFIG.feeWallet), lamports: Math.floor(lamports) }));
+    transfers.forEach((t) => msg.instructions.push(web3.SystemProgram.transfer({ fromPubkey: new web3.PublicKey(from), toPubkey: new web3.PublicKey(t.to), lamports: Math.floor(t.lamports) })));
     const compiled = tx.version === "legacy" ? msg.compileToLegacyMessage() : msg.compileToV0Message(alts);
     const out = new web3.VersionedTransaction(compiled).serialize();
-    if (out.length > MAX_TX_BYTES) throw new Error("Transaction too large with the fee (" + out.length + " bytes)");
+    if (out.length > MAX_TX_BYTES) { const e = new Error("Transaction too large with the fee (" + out.length + " bytes)"); e.tooLarge = true; throw e; }
     return out;
   }
-  /** Shared guard: a brand-new fee wallet can only receive a first transfer >= the rent-exempt minimum. */
+  /**
+   * Append the SOL platform fee to an unsigned (or not-yet-user-signed) versioned tx.
+   * Splits 50% to feeWallet and 50% to rewardsPoolWallet in the same atomic transaction when
+   * each half passes the rent rules; otherwise falls back to one transfer, and throws only if
+   * no safe transfer exists (callers then send the original transaction without a fee).
+   */
+  async function appendFeeTransfer(bytes, from, lamports) {
+    const plan = await feeSplitPlan(lamports);
+    if (!plan.length) throw new Error("fee skipped: below rent minimum for unfunded fee wallets");
+    try { return await appendTransfers(bytes, from, plan); }
+    catch (e) {
+      if (e && e.tooLarge && plan.length > 1) {
+        const full = Math.floor(lamports);
+        try { return await appendTransfers(bytes, from, [{ to: MNEME_CONFIG.feeWallet, lamports: full }]); } catch {}
+      }
+      throw e;
+    }
+  }
+  /** Shared guard: true when the fee can be attached safely (split or single transfer). */
   async function feeLamportsAllowed(lamports) {
     if (!(lamports >= 1)) return { ok: false, reason: "amount too small" };
-    let bal = 0;
-    try { bal = await feeWalletLamports(); } catch { return { ok: false, reason: "fee wallet balance unknown" }; }
-    if (bal < RENT_EXEMPT_MIN && bal + lamports < RENT_EXEMPT_MIN) return { ok: false, reason: "below rent minimum for an unfunded fee wallet" };
-    return { ok: true };
+    let plan = [];
+    try { plan = await feeSplitPlan(lamports); } catch { return { ok: false, reason: "fee wallet balance unknown" }; }
+    if (!plan.length) return { ok: false, reason: "below rent minimum for an unfunded fee wallet" };
+    return { ok: true, split: plan.length > 1 };
   }
 
   // ------------------------------------------------------------ Jupiter swaps (real)

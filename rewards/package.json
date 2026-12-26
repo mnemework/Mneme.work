@@ -1,0 +1,18 @@
+{
+  "name": "mneme-rewards",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mneme Protocol Rewards service: 15-minute accounting, Top 10 SOL claims, Jupiter buybacks.",
+  "main": "rewards-worker.mjs",
+  "scripts": {
+    "start": "node rewards-worker.mjs"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@solana/web3.js": "^1.98.0",
+    "bs58": "^5.0.0",
+    "dotenv": "^16.4.5",
+    "tweetnacl": "^1.0.3"
+  }
+}
