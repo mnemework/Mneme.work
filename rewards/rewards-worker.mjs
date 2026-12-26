@@ -5,6 +5,9 @@
  *   - every 15 minutes, allocates newly received SOL in the Rewards Pool wallet
  *     (public address 7Z4JRAyDy7E1MXjRUrAGjU2zanTiXQxjbGnUmkJBRMhE)
  *   - optional 50% transfer to the Protocol Treasury wallet
+ *   - optional Pump.fun creator-fee auto-claim on the separate creator wallet:
+ *     claims creator fees, then forwards exactly 50% of the newly claimed SOL
+ *     INTO the Rewards Pool wallet (the pool never sends SOL to the creator/treasury)
  *   - real Jupiter buyback (SOL -> TOKEN_MINT), signed by the pool keypair
  *   - Top 10 snapshot scored by Token Balance x Persistence Multiplier (1x-4x),
  *     credited as claimable SOL in state.json
@@ -36,6 +39,11 @@ const CORS_ORIGIN = env.CORS_ORIGIN || "https://mneme.work";
 const ENABLE_BUYBACKS = String(env.ENABLE_BUYBACKS || "false").toLowerCase() === "true";
 const DRY_RUN = String(env.REWARDS_DRY_RUN || "false").toLowerCase() === "true"; // local tests only: never sends SOL
 const SPLIT_INCOMING_TO_TREASURY = String(env.SPLIT_INCOMING_TO_TREASURY || "false").toLowerCase() === "true";
+const AUTO_CLAIM_CREATOR_FEES = String(env.AUTO_CLAIM_CREATOR_FEES || "false").toLowerCase() === "true";
+const CREATOR_CLAIM_PRIORITY_FEE = (() => { const n = Number(env.CREATOR_CLAIM_PRIORITY_FEE || 0.0001); return Number.isFinite(n) && n >= 0 ? n : 0.0001; })();
+const PUMPPORTAL_LOCAL_URL = env.PUMPPORTAL_LOCAL_URL || "https://pumpportal.fun/api/trade-local";
+const CREATOR_CLAIM_DUST_LAMPORTS = Math.round(0.001 * LAMPORTS_PER_SOL); // ignore claims at or below 0.001 SOL
+const CREATOR_RESERVE_LAMPORTS = Math.round(0.02 * LAMPORTS_PER_SOL);    // creator wallet always keeps at least 0.02 SOL
 const CYCLE_MS = 15 * 60 * 1000;
 const HOLD_MS = 24 * 60 * 60 * 1000;
 const CLAIM_MAX_AGE_MS = 5 * 60 * 1000;
@@ -53,22 +61,32 @@ const EXCLUDED = new Set(
 
 const connection = new Connection(RPC_URL, "confirmed");
 
-function loadPoolKeypair() {
-  const raw = (env.POOL_PRIVATE_KEY || "").trim();
+function parseKeypair(raw, label) {
+  raw = String(raw || "").trim();
   if (!raw) return null;
   try {
     if (raw.startsWith("[")) return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(raw)));
     return Keypair.fromSecretKey(bs58.decode(raw));
   } catch (e) {
-    console.error("POOL_PRIVATE_KEY could not be parsed:", e.message);
+    // Never include the key material in logs.
+    console.error(label + " could not be parsed (expected a base58 string or a JSON byte array).");
     return null;
   }
 }
+function loadPoolKeypair() { return parseKeypair(env.POOL_PRIVATE_KEY, "POOL_PRIVATE_KEY"); }
 const poolKeypair = loadPoolKeypair();
 const poolPublicKey = poolKeypair ? poolKeypair.publicKey : new PublicKey(POOL_PUBLIC_EXPECTED);
 if (poolKeypair && poolKeypair.publicKey.toBase58() !== POOL_PUBLIC_EXPECTED) {
   console.warn("Warning: POOL_PRIVATE_KEY does not match the public Rewards Pool wallet shown on mneme.work.");
 }
+
+// Optional creator wallet (the wallet that launched the Mneme coin on Pump.fun). Kept private.
+const creatorKeypair = AUTO_CLAIM_CREATOR_FEES ? parseKeypair(env.CREATOR_PRIVATE_KEY, "CREATOR_PRIVATE_KEY") : null;
+const creatorAutoClaimEnabled = AUTO_CLAIM_CREATOR_FEES && !!creatorKeypair &&
+  creatorKeypair.publicKey.toBase58() !== poolPublicKey.toBase58();
+if (AUTO_CLAIM_CREATOR_FEES && !creatorKeypair) console.warn("AUTO_CLAIM_CREATOR_FEES is true but CREATOR_PRIVATE_KEY is missing or invalid; creator-fee auto-claim is off.");
+if (AUTO_CLAIM_CREATOR_FEES && creatorKeypair && !creatorAutoClaimEnabled) console.warn("CREATOR_PRIVATE_KEY is the Rewards Pool wallet; creator-fee auto-claim is off so the pool never sends SOL out to a creator/treasury wallet.");
+if (creatorAutoClaimEnabled) EXCLUDED.add(creatorKeypair.publicKey.toBase58());
 
 // ------------------------------------------------------------------ state
 function emptyState() {
@@ -85,7 +103,9 @@ function emptyState() {
     buybacks: [],          // { amountSol, signature, time }
     cycles: [],            // accounting history
     leaderboard: [],
-    lastCycleAt: 0
+    lastCycleAt: 0,
+    pendingCreatorForwardLamports: 0, // 50% of newly claimed creator fees not yet forwarded to the pool
+    creatorForwards: []        // { claimedSol, forwardedSol, claimSignature, forwardSignature, time }
   };
 }
 function loadState() {
@@ -223,14 +243,170 @@ async function jupiterBuyback(lamports) {
   return { signature: sig, outAmount: quote.outAmount };
 }
 
+
+// ------------------------------------------------------------------ creator-fee auto-claim (optional)
+/**
+ * How much of the creator wallet may be forwarded to the pool.
+ * Only 50% of SOL newly claimed in this cycle (plus any earlier 50% share still pending) is ever sent,
+ * and the creator wallet always keeps at least CREATOR_RESERVE_LAMPORTS plus the transfer fee.
+ * Pure function so the safety rules can be tested without touching Solana.
+ */
+export function computeCreatorForward({ claimedLamports, pendingForwardLamports = 0, creatorBalanceLamports, dustLamports = CREATOR_CLAIM_DUST_LAMPORTS, reserveLamports = CREATOR_RESERVE_LAMPORTS, feeLamports = TX_FEE_LAMPORTS }) {
+  const claimed = Math.floor(Number(claimedLamports) || 0);
+  const pending = Math.max(0, Math.floor(Number(pendingForwardLamports) || 0));
+  // Dust or no increase: nothing new is owed. Existing SOL in the creator wallet is never counted.
+  const newShare = claimed > dustLamports ? Math.floor(claimed / 2) : 0;
+  const owed = pending + newShare;
+  if (owed <= 0) return { newShareLamports: 0, owedLamports: 0, forwardLamports: 0, pendingAfterLamports: 0 };
+  const spendable = Math.floor(Number(creatorBalanceLamports) || 0) - reserveLamports - feeLamports;
+  // Never more than half of the newly claimed fees, and never below the reserve.
+  const forward = Math.max(0, Math.min(owed, spendable, newShare + pending));
+  return { newShareLamports: newShare, owedLamports: owed, forwardLamports: forward, pendingAfterLamports: owed - forward };
+}
+
+// Polls signature status over HTTP (no websocket needed) until confirmed or it times out.
+async function confirmSig(sig) {
+  const started = Date.now();
+  for (;;) {
+    const st = await connection.getSignatureStatuses([sig]).catch(() => null);
+    const v = st && st.value && st.value[0];
+    if (v && v.err) throw new Error("transaction failed on-chain");
+    if (v && (v.confirmationStatus === "confirmed" || v.confirmationStatus === "finalized")) return;
+    if (Date.now() - started > 90000) throw new Error("transaction confirmation timed out");
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+}
+
+/** Net SOL change of the creator wallet inside one confirmed transaction (from its balance metadata). */
+async function creatorDeltaFromTx(sig, creatorAddress) {
+  for (let i = 0; i < 5; i++) {
+    const tx = await connection.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 }).catch(() => null);
+    if (tx && tx.meta) {
+      if (tx.meta.err) return 0;
+      const keys = tx.transaction.message.getAccountKeys ? tx.transaction.message.getAccountKeys().staticAccountKeys : tx.transaction.message.accountKeys;
+      const idx = keys.findIndex((k) => k.toBase58() === creatorAddress);
+      if (idx < 0) return null;
+      return tx.meta.postBalances[idx] - tx.meta.preBalances[idx];
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  return null;
+}
+
+async function forwardCreatorShare(claimedLamports, claimSignature, record) {
+  const balance = await connection.getBalance(creatorKeypair.publicKey, "confirmed");
+  const plan = computeCreatorForward({
+    claimedLamports,
+    pendingForwardLamports: state.pendingCreatorForwardLamports || 0,
+    creatorBalanceLamports: balance
+  });
+  state.pendingCreatorForwardLamports = plan.owedLamports;
+  if (plan.forwardLamports <= 0) {
+    if (plan.owedLamports > 0) record.actions.push("creator share forward deferred: creator wallet would drop below the 0.02 SOL reserve");
+    return;
+  }
+  try {
+    const tx = new Transaction().add(SystemProgram.transfer({
+      fromPubkey: creatorKeypair.publicKey,
+      toPubkey: poolPublicKey,
+      lamports: plan.forwardLamports
+    }));
+    const sig = await connection.sendTransaction(tx, [creatorKeypair]);
+    await confirmSig(sig);
+    state.pendingCreatorForwardLamports = plan.pendingAfterLamports;
+    state.creatorForwards = state.creatorForwards || [];
+    state.creatorForwards.unshift({
+      claimedSol: Math.max(0, claimedLamports) / LAMPORTS_PER_SOL,
+      forwardedSol: plan.forwardLamports / LAMPORTS_PER_SOL,
+      claimSignature: claimSignature || null,
+      forwardSignature: sig,
+      time: Date.now()
+    });
+    state.creatorForwards = state.creatorForwards.slice(0, 50);
+    record.actions.push({ creatorFeesClaimedSol: Math.max(0, claimedLamports) / LAMPORTS_PER_SOL, forwardedToPoolSol: plan.forwardLamports / LAMPORTS_PER_SOL, claimSignature: claimSignature || null, forwardSignature: sig });
+  } catch (e) {
+    // Keep the owed share pending; it is retried next cycle and still capped by the reserve rule.
+    state.pendingCreatorForwardLamports = plan.owedLamports;
+    record.actions.push("creator share forward failed (will retry next cycle): " + e.message);
+  }
+}
+
+/**
+ * Runs at the start of each cycle, before the pool balance is read.
+ * Claims Pump.fun creator fees (bonding curve + PumpSwap) into the creator wallet,
+ * then sends exactly 50% of the newly claimed SOL into the Rewards Pool wallet.
+ * Never throws: any failure is logged and the rest of the cycle continues.
+ */
+async function autoClaimCreatorFees(record) {
+  if (!AUTO_CLAIM_CREATOR_FEES) return;
+  if (!creatorAutoClaimEnabled) { record.actions.push("creator-fee auto-claim skipped: CREATOR_PRIVATE_KEY missing, invalid, or equal to the pool wallet"); return; }
+  if (DRY_RUN) { record.actions.push("creator-fee auto-claim skipped in dry run"); return; }
+  const creatorAddress = creatorKeypair.publicKey.toBase58();
+  let claimedLamports = 0;
+  let claimSignature = null;
+  try {
+    const res = await fetch(PUMPPORTAL_LOCAL_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ publicKey: creatorAddress, action: "collectCreatorFee", priorityFee: CREATOR_CLAIM_PRIORITY_FEE })
+    });
+    if (res.status !== 200) {
+      const text = (await res.text().catch(() => "")).slice(0, 200);
+      record.actions.push("creator-fee claim skipped: PumpPortal returned " + res.status + (text ? " (" + text.replace(/\s+/g, " ") + ")" : ""));
+    } else {
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      let tx;
+      try { tx = VersionedTransaction.deserialize(bytes); }
+      catch { record.actions.push("creator-fee claim skipped: PumpPortal did not return a transaction"); tx = null; }
+      if (tx) {
+        const beforeLamports = await connection.getBalance(creatorKeypair.publicKey, "confirmed");
+        tx.sign([creatorKeypair]);
+        try {
+          claimSignature = await connection.sendRawTransaction(tx.serialize(), { skipPreflight: false, maxRetries: 3 });
+          await confirmSig(claimSignature);
+          const afterLamports = await connection.getBalance(creatorKeypair.publicKey, "confirmed");
+          let delta = afterLamports - beforeLamports;
+          // Prefer the claim transaction's own balance change so unrelated deposits in the same moment are not counted.
+          const metaDelta = await creatorDeltaFromTx(claimSignature, creatorAddress);
+          if (metaDelta != null) delta = Math.min(delta, metaDelta);
+          claimedLamports = Math.max(0, delta);
+          if (claimedLamports > CREATOR_CLAIM_DUST_LAMPORTS) {
+            record.actions.push({ creatorFeesClaimedSol: claimedLamports / LAMPORTS_PER_SOL, claimSignature });
+          } else {
+            record.actions.push("creator-fee claim confirmed but no new creator fees above 0.001 SOL");
+            claimedLamports = 0;
+          }
+        } catch (e) {
+          // No fees to claim, simulation failure, or send error: non-fatal.
+          claimSignature = null;
+          record.actions.push("creator-fee claim skipped: " + String(e.message || e).split("\n")[0].slice(0, 200));
+        }
+      }
+    }
+  } catch (e) {
+    record.actions.push("creator-fee claim skipped: " + String(e.message || e).split("\n")[0].slice(0, 200));
+  }
+  try {
+    if (claimedLamports > 0 || (state.pendingCreatorForwardLamports || 0) > 0) {
+      await forwardCreatorShare(claimedLamports, claimSignature, record);
+    }
+  } catch (e) {
+    record.actions.push("creator share forward skipped: " + String(e.message || e).split("\n")[0].slice(0, 200));
+  }
+}
+
 // ------------------------------------------------------------------ 15-minute cycle
 let cycleRunning = false;
-async function runCycle() {
+export async function runCycle() {
   if (cycleRunning) return;
   cycleRunning = true;
   const now = Date.now();
   const record = { time: now, actions: [] };
   try {
+    // Claim Pump.fun creator fees and forward 50% into the pool BEFORE the pool balance is read,
+    // so the forwarded SOL is allocated in this same cycle.
+    try { await autoClaimCreatorFees(record); } catch (e) { record.actions.push("creator-fee auto-claim skipped: " + e.message); }
+
     let ranked = [];
     try { ranked = await snapshotTop10(now); } catch (e) { record.actions.push("snapshot failed: " + e.message); }
 
@@ -433,10 +609,13 @@ const server = http.createServer(async (req, res) => {
   } catch (e) { return json(res, 500, { ok: false, error: e.message }); }
 });
 
-server.listen(PORT, () => {
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) server.listen(PORT, () => {
   console.log("Mneme rewards service listening on port " + PORT);
   console.log("Pool wallet: " + poolPublicKey.toBase58() + (poolKeypair ? "" : " (read-only: POOL_PRIVATE_KEY not set)"));
   console.log("Split incoming to treasury: " + SPLIT_INCOMING_TO_TREASURY);
   console.log("Buybacks enabled: " + ENABLE_BUYBACKS + (TOKEN_MINT ? "" : " (TOKEN_MINT not set)"));
+  console.log("Creator-fee auto-claim: " + creatorAutoClaimEnabled);
+  if (creatorAutoClaimEnabled && SPLIT_INCOMING_TO_TREASURY) console.warn("Warning: SPLIT_INCOMING_TO_TREASURY is true, so the pool would send 50% out to the treasury. Keep it false so the pool only pays Top 10 claims and buybacks.");
   schedule();
 });
